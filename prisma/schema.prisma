@@ -1,0 +1,171 @@
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  lastName  String
+  email     String
+  password  String
+  role      UserRole
+  mobile    String
+  status    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orders        Order[]
+  notifications Notification[]
+  wishlists     WishList[]
+
+  @@index([email])
+  @@index([mobile])
+  @@index([status])
+}
+
+model Notification {
+  id         String               @id @default(uuid())
+  userId     String
+  title      String
+  desciption String?
+  isRead     Boolean              @default(false)
+  priority   NotificationPriority
+  type       NotificationType
+  createdAt  DateTime             @default(now())
+  updatedAt  DateTime             @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([userId, isRead])
+  @@index([userId, type])
+  @@index([createdAt])
+}
+
+model WishList {
+  id        String @id @default(uuid())
+  userId    String
+  productId String
+
+  user    User    @relation(fields: [userId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+
+  @@unique([userId, productId])
+  @@index([userId])
+  @@index([productId])
+}
+
+enum NotificationType {
+  ORDER_UPDATE
+  PAYMENT_STATUS
+  PROMOTION
+  SYSTEM_ALERT
+}
+
+enum NotificationPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum UserRole {
+  admin
+  user
+  merchant
+}
+
+model Category {
+  id   String  @id @default(uuid())
+  name String
+  icon String?
+
+  products Product[]
+}
+
+model Product {
+  id           String  @id @default(uuid())
+  categoryId   String
+  name         String
+  slug         String
+  manufacturer String
+  photo        String
+  inStock      Boolean @default(false)
+  price        Int     @default(0)
+  rating       Int     @default(0)
+  quantity     Int
+  SKU          String?
+  socialLink   String?
+  description  String?
+  information  String?
+
+  wishlists        WishList[]
+  merchantProducts MerchantProduct[]
+  category         Category          @relation(fields: [categoryId], references: [id])
+  orderItems       OrderItem[]
+}
+
+model Order {
+  id          String   @id @default(uuid())
+  userId      String
+  status      String
+  isActive    Boolean  @default(true)
+  companyName String?
+  address     String?
+  apartment   String?
+  postalCode  String?
+  country     String?
+  city        String?
+  description String?
+  quantity    Int
+  deliversAt  DateTime
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user       User        @relation(fields: [userId], references: [id])
+  orderItems OrderItem[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id        String @id @default(uuid())
+  orderId   String
+  productId String
+  quantity  Int
+  price     Int // قیمت لحظه ثبت سفارش (چون قیمت محصول اصلی ممکن است تغییر کند)
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model Merchant {
+  id         String   @id @default(uuid())
+  name       String
+  desciption String?
+  email      String?
+  mobile     String?
+  address    String?
+  status     String   @default("ACTIVE")
+  password   String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  merchantProducts MerchantProduct[]
+
+  @@index([email])
+}
+
+model MerchantProduct {
+  id         String @id @default(uuid())
+  merchantId String
+  productId  String
+
+  merchant Merchant @relation(fields: [merchantId], references: [id])
+  product  Product  @relation(fields: [productId], references: [id])
+
+  @@unique([merchantId, productId])
+  @@index([merchantId])
+  @@index([productId])
+}

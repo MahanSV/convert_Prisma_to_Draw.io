@@ -1,0 +1,17 @@
+{
+  "name": "prisma-drawio-generator",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "run dev": "node index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@prisma/internals": "^7.9.0",
+    "fs": "^0.0.1-security",
+    "path": "^0.12.7"
+  }
+}
